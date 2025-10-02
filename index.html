@@ -1,140 +1,66 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Calendrier Wigor</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Calendar - EPSI</title>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex items-center justify-center">
-
-    <div id="app" class="w-full max-w-4xl bg-white p-6 rounded-2xl shadow-md">
-        <!-- Écran de connexion -->
-        <div id="login-screen">
-            <h1 class="text-2xl font-bold mb-4">Connexion au calendrier</h1>
-            <label for="username" class="block mb-2 text-sm font-medium">
-                Entrez votre pseudo (prenom.nom)
-            </label>
-            <input id="username" type="text" placeholder="ex: marius.bernard"
-                class="border rounded-lg w-full p-2 mb-4 focus:outline-none focus:ring focus:ring-blue-300">
-
-            <button id="login-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
-                Accéder au calendrier
-            </button>
+<body>
+    # Calendar
+    Fais moi un calendrier en tailwindcss
+    <div class="calendar">
+        <div class="header">
+            <button class="prev-month">&lt;</button>
+            <h2 class="month-year">October 2023</h2>
+            <button class="next-month">&gt;</button>
         </div>
-
-        <!-- Écran calendrier -->
-        <div id="calendar-screen" class="hidden">
-            <div class="flex justify-between items-center mb-4">
-                <button id="prev-month" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300">&lt;</button>
-                <h2 id="month-label" class="text-xl font-bold"></h2>
-                <button id="next-month" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300">&gt;</button>
-            </div>
-            <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+        <div class="weekdays">
+            <div class="day">Sun</div>
+            <div class="day">Mon</div>
+            <div class="day">Tue</div>
+            <div class="day">Wed</div>
+            <div class="day">Thu</div>
+            <div class="day">Fri</div>
+            <div class="day">Sat</div>
+        </div>
+        <div class="days">
+            <div class="day">1</div>
+            <div class="day">2</div>
+            <div class="day">3</div>
+            <div class="day">4</div>
+            <div class="day">5</div>
+            <div class="day">6</div>
+            <div class="day">7</div>
+            <div class="day">8</div>
+            <div class="day">9</div>
+            <div class="day">10</div>
+            <div class="day">11</div>
+            <div class="day">12</div>
+            <div class="day">13</div>
+            <div class="day">14</div>
+            <div class="day">15</div>
+            <div class="day">16</div>
+            <div class="day">17</div>
+            <div class="day">18</div>
+            <div class="day">19</div>
+            <div class="day">20</div>
+            <div class="day">21</div>
+            <div class="day">22</div>
+            <div class="day">23</div>
+            <div class="day">24</div>
+            <div class="day">25</div>
+            <div class="day">26</div>
+            <div class="day">27</div>
+            <div class="day">28</div>
+            <div class="day">29</div>
+            <div class="day">30</div>
+            <div class="day">31</div>
         </div>
     </div>
-
-    <script>
-        const loginScreen = document.getElementById("login-screen");
-        const calendarScreen = document.getElementById("calendar-screen");
-        const loginBtn = document.getElementById("login-btn");
-        const usernameInput = document.getElementById("username");
-
-        let currentDate = new Date();
-        let events = [];
-
-        // Connexion et récupération des cours
-        loginBtn.addEventListener("click", async () => {
-            const username = usernameInput.value.trim();
-            if (!username) {
-                alert("Merci d'entrer un pseudo valide (prenom.nom)");
-                return;
-            }
-
-            try {
-                // Appelle ton API Symfony (proxy Wigor)
-                const response = await fetch(`/api/wigor?username=${username}`);
-                const data = await response.json();
-
-                // Conversion du format dd/mm/yyyy en yyyy-mm-dd
-                events = data.map(ev => ({
-                    date: ev.date.split("/").reverse().join("-"),
-                    title: `${ev.start}-${ev.end} ${ev.title}${ev.room ? " (" + ev.room + ")" : ""}`
-                }));
-
-                loginScreen.classList.add("hidden");
-                calendarScreen.classList.remove("hidden");
-                renderCalendar();
-            } catch (e) {
-                console.error("Erreur API", e);
-                alert("Impossible de récupérer l'emploi du temps.");
-            }
-        });
-
-        function renderCalendar() {
-            const grid = document.getElementById("calendar-grid");
-            grid.innerHTML = "";
-
-            const monthLabel = document.getElementById("month-label");
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
-
-            const monthName = currentDate.toLocaleString("fr-FR", { month: "long" });
-            monthLabel.textContent = `${monthName} ${year}`;
-
-            const firstDay = new Date(year, month, 1);
-            const startDay = (firstDay.getDay() + 6) % 7; // lundi = 0
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-            // en-têtes jours
-            ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].forEach(d => {
-                const cell = document.createElement("div");
-                cell.textContent = d;
-                cell.className = "text-center font-semibold";
-                grid.appendChild(cell);
-            });
-
-            // cases vides avant le 1er
-            for (let i = 0; i < startDay; i++) {
-                const empty = document.createElement("div");
-                grid.appendChild(empty);
-            }
-
-            // jours du mois
-            for (let d = 1; d <= daysInMonth; d++) {
-                const cell = document.createElement("div");
-                cell.className = "border rounded-lg p-1 min-h-[6rem] relative bg-gray-50 hover:bg-gray-100";
-
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-                const label = document.createElement("div");
-                label.textContent = d;
-                label.className = "text-sm font-bold";
-                cell.appendChild(label);
-
-                const dayEvents = events.filter(ev => ev.date === dateStr);
-                dayEvents.forEach(ev => {
-                    const evEl = document.createElement("div");
-                    evEl.textContent = ev.title;
-                    evEl.className = "text-xs truncate bg-blue-100 text-blue-700 rounded px-1 mt-1";
-                    cell.appendChild(evEl);
-                });
-
-                grid.appendChild(cell);
-            }
-
-            // navigation
-            document.getElementById("prev-month").onclick = () => {
-                currentDate.setMonth(currentDate.getMonth() - 1);
-                renderCalendar();
-            };
-            document.getElementById("next-month").onclick = () => {
-                currentDate.setMonth(currentDate.getMonth() + 1);
-                renderCalendar();
-            };
-        }
-    </script>
 </body>
 
 </html>
+<style>
